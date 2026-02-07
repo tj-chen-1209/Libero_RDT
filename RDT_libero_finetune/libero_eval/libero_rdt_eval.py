@@ -7,6 +7,10 @@ import csv
 import random
 import time
 
+# 禁用diffusers的依赖版本检查（避免peft版本冲突）
+os.environ['DISABLE_TELEMETRY'] = '1'
+os.environ['HF_HUB_DISABLE_TELEMETRY'] = '1'
+
 import numpy as np
 import sys
 import torch
@@ -60,6 +64,8 @@ def parse_args():
                         help="指定使用的 GPU 编号（例如：0, 1, 2...），默认使用 cuda:0")
     parser.add_argument("--exec-horizon", type=int, default=None,
                         help="执行horizon：每次推理后执行多少步动作（1=每步推理，8=推荐值）")
+    parser.add_argument("--fixed-noise-seed", type=int, default=None,
+                        help="🔬 实验选项：固定扩散模型初始噪声seed（用于验证batch size影响，None=不固定）")
     
     args = parser.parse_args()
     
@@ -107,6 +113,9 @@ def parse_args():
         
         if args.exec_horizon is None:
             args.exec_horizon = config.get('evaluation', {}).get('exec_horizon', 1)
+        
+        if args.fixed_noise_seed is None:
+            args.fixed_noise_seed = config.get('evaluation', {}).get('fixed_noise_seed', None)
         
         # 自动生成metrics_path（如果未指定）
         if args.metrics_path is None:
@@ -342,7 +351,10 @@ def evaluate_single_task(
                         ]
                         
                         # RDT 推理：生成64步动作
-                        action_seq = policy.step(proprios[i], images, text_embed).squeeze(0)
+                        action_seq = policy.step(
+                            proprios[i], images, text_embed, 
+                            fixed_noise_seed=args.fixed_noise_seed  # 🔬 实验：固定噪声seed
+                        ).squeeze(0)
                         action_seq = action_seq.detach().cpu().numpy()
                         
                         if np.any(np.isnan(action_seq)) or np.any(np.isinf(action_seq)):
@@ -517,6 +529,8 @@ def main():
     print(f"每任务评估轮次: {args.num_traj}")
     print(f"随机种子: {args.seed}")
     print(f"执行 Horizon: {args.exec_horizon} (每{args.exec_horizon}步推理一次)")
+    if args.fixed_noise_seed is not None:
+        print(f"🔬 实验模式：固定扩散噪声seed = {args.fixed_noise_seed} (消除随机性)")
     print(f"物理 GPU 编号: {args.gpu}")
     print(f"CUDA_VISIBLE_DEVICES: {os.environ.get('CUDA_VISIBLE_DEVICES', 'not set')}")
     print(f"视频保存间隔: {args.video_save_interval}")
@@ -552,12 +566,13 @@ def main():
     
     model_start_time = time.time()
     
-    config_path = 'configs/base.yaml'
+    config_path = '../configs/base.yaml'
     with open(config_path, "r") as fp:
         config = yaml.safe_load(fp)
     
-    pretrained_text_encoder_name_or_path = "google/t5-v1_1-xxl"
-    pretrained_vision_encoder_name_or_path = "google/siglip-so400m-patch14-384"
+    # 使用本地下载好的模型，避免从HuggingFace下载
+    pretrained_text_encoder_name_or_path = "/home/zhukefei/chensiqi/rlinf_workspace/RLinf-cl/rlinf/models/embodiment/rdt/google/t5-v1_1-xxl"
+    pretrained_vision_encoder_name_or_path = "/home/zhukefei/chensiqi/rlinf_workspace/RLinf-cl/rlinf/models/embodiment/rdt/google/siglip-so400m-patch14-384"
     
     policy = create_model(
         args=config, 

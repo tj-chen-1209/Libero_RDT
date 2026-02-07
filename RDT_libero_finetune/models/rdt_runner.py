@@ -169,7 +169,7 @@ class RDTRunner(nn.Module, CompatiblePyTorchModelHubMixin):
         return adpated_lang, adpated_img, adpated_state
 
     def conditional_sample(self, lang_cond, lang_attn_mask, img_cond,
-                           state_traj, action_mask, ctrl_freqs):
+                           state_traj, action_mask, ctrl_freqs, fixed_noise_seed=None):
         """
         条件采样：从纯噪声逐步去噪生成动作序列
 
@@ -185,6 +185,7 @@ class RDTRunner(nn.Module, CompatiblePyTorchModelHubMixin):
             state_traj: (B, 1, hidden_size) - 当前状态
             action_mask: (B, 1, action_dim) - 动作mask（0-1浮点张量）
             ctrl_freqs: (B,) - 控制频率
+            fixed_noise_seed: (int, optional) - 固定噪声seed用于消除随机性（验证实验用）
 
         返回：
             (B, horizon, action_dim) - 生成的动作序列
@@ -194,6 +195,12 @@ class RDTRunner(nn.Module, CompatiblePyTorchModelHubMixin):
 
         # 步骤1：初始化纯噪声动作序列
         # 从标准正态分布采样，形状为 (B, horizon, action_dim)
+        # 🔬 实验选项：如果指定了fixed_noise_seed，则固定随机噪声（用于验证batch size影响）
+        if fixed_noise_seed is not None:
+            torch.manual_seed(fixed_noise_seed)
+            if torch.cuda.is_available():
+                torch.cuda.manual_seed_all(fixed_noise_seed)
+        
         noisy_action = torch.randn(
             size=(state_traj.shape[0], self.pred_horizon, self.action_dim),
             dtype=dtype, device=device)
@@ -315,7 +322,7 @@ class RDTRunner(nn.Module, CompatiblePyTorchModelHubMixin):
 
     # ========= Inference  ============
     def predict_action(self, lang_tokens, lang_attn_mask, img_tokens, state_tokens,
-                       action_mask, ctrl_freqs):
+                       action_mask, ctrl_freqs, fixed_noise_seed=None):
         """
         预测动作序列：推理接口
 
@@ -330,6 +337,7 @@ class RDTRunner(nn.Module, CompatiblePyTorchModelHubMixin):
             state_tokens: (B, 1, state_token_dim) - 当前状态
             action_mask: (B, 1, action_dim) - 动作mask
             ctrl_freqs: (B,) - 控制频率
+            fixed_noise_seed: (int, optional) - 固定噪声seed（实验用）
 
         返回：
             (B, horizon, action_dim) - 预测的动作序列
@@ -345,6 +353,7 @@ class RDTRunner(nn.Module, CompatiblePyTorchModelHubMixin):
         action_pred = self.conditional_sample(
             lang_cond, lang_attn_mask, img_cond,
             state_traj, action_mask, ctrl_freqs,
+            fixed_noise_seed=fixed_noise_seed,
         )
 
         return action_pred

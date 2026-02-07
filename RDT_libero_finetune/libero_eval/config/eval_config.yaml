@@ -25,13 +25,13 @@ dataset:
 # ──────────────────────────────────────────────────────────────────────────
 model:
   # 预训练模型路径 (必填)
-  pretrained_path: ./checkpoints/rdt-finetune-1b-20251119_122234/checkpoint-65000
+  pretrained_path: /home/zhukefei/chensiqi/rlinf_workspace/Libero_RDT/RDT_libero_finetune/checkpoints/best_checkpoints/libero_spatial_best_ckpt/libero_spatial_best_ckpt
   
   # LoRA adapter 路径 (可选)
   # 如果使用 LoRA 微调的模型，填写 LoRA adapter 路径
   # 如果不使用，设为 null 或注释掉
-  lora_adapter: ./checkpoints/RDT-1B-LoRA-libero_spatial-r32a64-20251130_121056/checkpoint-32000
-  # lora_adapter: null  # 不使用 LoRA 时取消注释此行，并注释上一行
+  # lora_adapter: ./checkpoints/RDT-1B-LoRA-libero_spatial-r32a64-20251130_121056/checkpoint-32000
+  lora_adapter: null  # 不使用 LoRA
 
 # ──────────────────────────────────────────────────────────────────────────
 # 评估配置
@@ -41,7 +41,7 @@ evaluation:
   # 快速测试: 3-5
   # 标准评估: 10
   # 完整评估: 20
-  num_traj: 1
+  num_traj: 5
   
   # 随机种子 (用于结果可复现)
   seed: 20241201
@@ -49,6 +49,11 @@ evaluation:
   # GPU 设置 (指定使用哪个GPU)
   # 例如: 0, 1, 2, 3, 4, 5, 6, 7
   gpu: 0
+  
+  # 执行horizon：每次推理后执行多少步动作
+  # 1: 每步都推理 (最准确但最慢)
+  # 8: 推荐值 (平衡准确性和速度)
+  exec_horizon: 8
   
   # 视频保存配置
   video:

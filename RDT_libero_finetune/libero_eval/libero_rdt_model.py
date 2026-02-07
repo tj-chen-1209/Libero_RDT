@@ -1,5 +1,10 @@
 import os
 import sys
+
+# 禁用diffusers的依赖版本检查（避免peft版本冲突）
+os.environ['DISABLE_TELEMETRY'] = '1'
+os.environ['HF_HUB_DISABLE_TELEMETRY'] = '1'
+
 import numpy as np
 import torch
 from PIL import Image
@@ -312,12 +317,13 @@ class RoboticDiffusionTransformerModel(object):
         return joints
 
     @torch.no_grad()
-    def step(self, proprio, images, text_embeds):
+    def step(self, proprio, images, text_embeds, fixed_noise_seed=None):
         """
         Args:
             proprio: proprioceptive states
             images: RGB images
             text_embeds: instruction embeddings
+            fixed_noise_seed: (optional) 固定噪声seed用于消除扩散模型的随机性
 
         Returns:
             action: predicted action
@@ -391,7 +397,8 @@ class RoboticDiffusionTransformerModel(object):
             img_tokens=image_embeds,
             state_tokens=states,
             action_mask=action_elem_mask.unsqueeze(1),  # 使用正确的 action mask
-            ctrl_freqs=ctrl_freqs
+            ctrl_freqs=ctrl_freqs,
+            fixed_noise_seed=fixed_noise_seed  # 🔬 实验选项：固定噪声seed
         )
         trajectory = self._unformat_action_to_joint(trajectory).to(torch.float32)
 
