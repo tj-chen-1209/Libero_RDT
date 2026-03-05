@@ -5,7 +5,7 @@
 ---
 
 **Based on:** [Robotics Diffusion Transformer (RDT)](https://github.com/thu-ml/RoboticsDiffusionTransformer)  
-**Organization:** PKU Lingchu Lab  
+**Organization:** PKU & Psibot Lab  
 **Duration:** 2025  
 **Role:** Research Intern
 
@@ -645,7 +645,7 @@ tail -f checkpoints/RDT-1B-Full-*/logs/training_config_*.log
 ## Author
 
 **Maintainer:** chentingjia (chentingjia1209@163.com)  
-**Affiliation:** PKU Lingchu Lab (Research Intern, 2024)  
+**Affiliation:** PKU & Psibot Lab (Research Intern, 2025)  
 **Project Purpose:** Investigate fine-tuning strategies for vision-language-action models on standardized robot manipulation benchmarks.
 
 ---
