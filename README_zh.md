@@ -5,7 +5,7 @@
 ---
 
 **基于：** [Robotics Diffusion Transformer (RDT)](https://github.com/thu-ml/RoboticsDiffusionTransformer)  
-**研究机构：** PKU Lingchu Lab  
+**研究机构：** PKU & Psibot Lab  
 **时间：** 2025  
 **角色：** 研究实习生
 
@@ -146,7 +146,6 @@ STATE_NOISE_SNR=40               # 状态噪声信噪比（数据增强）
 | **libero_spatial** | **76%** (38/50) | checkpoint-22000 | 全参数 | 空间推理挑战 |
 | **libero_long** | **38%** (19/50) | checkpoint-38000 | 全参数 | 长期任务难度 |
 
-*注：评估于 2025年12月 - 2026年1月 进行*
 
 **逐任务分解示例 (libero_object)：**
 
@@ -234,7 +233,7 @@ graph TD
     H --> I[动作解码器<br/>6D EEF + 夹爪]
     
     I --> J[LIBERO 环境]
-    J --> K[成功检测]
+    J --> K[输出]
     
     L[DeepSpeed ZeRO-2] --> F
 ```
@@ -264,14 +263,22 @@ graph TD
 
 ### 环境配置
 
-**1. 克隆仓库：**
+**1. 克隆仓库（包含子模块）：**
 ```bash
-git clone https://github.com/chentingjia/Libero_RDT.git
-cd Libero_RDT/RDT_libero_finetune
+git clone --recursive https://github.com/chentingjia/Libero_RDT.git
+cd Libero_RDT
 ```
+
+**或者如果已克隆，初始化子模块：**
+```bash
+git submodule update --init --recursive
+```
+
+**注意：** `LIBERO` 目录是一个 git submodule，指向 [LIBERO benchmark 框架](https://github.com/Lifelong-Robot-Learning/LIBERO)。它提供仿真环境和任务定义。
 
 **2. 创建 conda 环境：**
 ```bash
+cd RDT_libero_finetune
 conda env create -f environment.yml
 conda activate rdt
 ```
@@ -679,7 +686,7 @@ KeyError: 'observations/images/cam_high'
 ## 作者
 
 **维护者：** chentingjia (chentingjia1209@163.com)  
-**单位：** PKU Lingchu Lab（研究实习生，2024）  
+**单位：** PKU & Psibot Lab（研究实习生，2025）  
 **项目目的：** 研究视觉-语言-动作模型在标准化机器人操作基准上的微调策略。
 
 ---

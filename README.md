@@ -264,14 +264,22 @@ graph TD
 
 ### Environment Setup
 
-**1. Clone repository:**
+**1. Clone repository with submodules:**
 ```bash
-git clone https://github.com/chentingjia/Libero_RDT.git
-cd Libero_RDT/RDT_libero_finetune
+git clone --recursive https://github.com/chentingjia/Libero_RDT.git
+cd Libero_RDT
 ```
+
+**Or if already cloned, initialize submodules:**
+```bash
+git submodule update --init --recursive
+```
+
+**Note:** The `LIBERO` directory is a git submodule pointing to the [LIBERO benchmark framework](https://github.com/Lifelong-Robot-Learning/LIBERO). It provides simulation environments and task definitions.
 
 **2. Create conda environment:**
 ```bash
+cd RDT_libero_finetune
 conda env create -f environment.yml
 conda activate rdt
 ```
